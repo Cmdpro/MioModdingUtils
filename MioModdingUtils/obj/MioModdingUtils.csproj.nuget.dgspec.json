@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Cmdpro\\source\\repos\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj": {}
+    "C:\\Users\\proat\\OneDrive\\Documents\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Cmdpro\\source\\repos\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj": {
+    "C:\\Users\\proat\\OneDrive\\Documents\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Cmdpro\\source\\repos\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj",
+        "projectUniqueName": "C:\\Users\\proat\\OneDrive\\Documents\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj",
         "projectName": "MioModdingUtils",
-        "projectPath": "C:\\Users\\Cmdpro\\source\\repos\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj",
-        "packagesPath": "C:\\Users\\Cmdpro\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Cmdpro\\source\\repos\\MioModdingUtils\\MioModdingUtils\\obj\\",
+        "projectPath": "C:\\Users\\proat\\OneDrive\\Documents\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj",
+        "packagesPath": "C:\\Users\\proat\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\proat\\OneDrive\\Documents\\MioModdingUtils\\MioModdingUtils\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\Cmdpro\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\proat\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -26,7 +26,6 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -76,7 +75,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.311/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.310/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

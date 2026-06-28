@@ -1,18 +1,18 @@
 {
   "version": 2,
-  "dgSpecHash": "l0taMGNkxfg=",
+  "dgSpecHash": "8Y2+nQQrmOw=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Cmdpro\\source\\repos\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj",
+  "projectFilePath": "C:\\Users\\proat\\OneDrive\\Documents\\MioModdingUtils\\MioModdingUtils\\MioModdingUtils.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\Cmdpro\\.nuget\\packages\\easycompressor\\2.1.0\\easycompressor.2.1.0.nupkg.sha512",
-    "C:\\Users\\Cmdpro\\.nuget\\packages\\easycompressor.lz4\\2.1.0\\easycompressor.lz4.2.1.0.nupkg.sha512",
-    "C:\\Users\\Cmdpro\\.nuget\\packages\\easycompressor.zstdsharp\\2.1.0\\easycompressor.zstdsharp.2.1.0.nupkg.sha512",
-    "C:\\Users\\Cmdpro\\.nuget\\packages\\k4os.compression.lz4\\1.3.8\\k4os.compression.lz4.1.3.8.nupkg.sha512",
-    "C:\\Users\\Cmdpro\\.nuget\\packages\\k4os.compression.lz4.streams\\1.3.8\\k4os.compression.lz4.streams.1.3.8.nupkg.sha512",
-    "C:\\Users\\Cmdpro\\.nuget\\packages\\k4os.hash.xxhash\\1.0.8\\k4os.hash.xxhash.1.0.8.nupkg.sha512",
-    "C:\\Users\\Cmdpro\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\9.0.4\\microsoft.extensions.dependencyinjection.abstractions.9.0.4.nupkg.sha512",
-    "C:\\Users\\Cmdpro\\.nuget\\packages\\system.io.pipelines\\6.0.3\\system.io.pipelines.6.0.3.nupkg.sha512",
-    "C:\\Users\\Cmdpro\\.nuget\\packages\\zstdsharp.port\\0.8.5\\zstdsharp.port.0.8.5.nupkg.sha512"
+    "C:\\Users\\proat\\.nuget\\packages\\easycompressor\\2.1.0\\easycompressor.2.1.0.nupkg.sha512",
+    "C:\\Users\\proat\\.nuget\\packages\\easycompressor.lz4\\2.1.0\\easycompressor.lz4.2.1.0.nupkg.sha512",
+    "C:\\Users\\proat\\.nuget\\packages\\easycompressor.zstdsharp\\2.1.0\\easycompressor.zstdsharp.2.1.0.nupkg.sha512",
+    "C:\\Users\\proat\\.nuget\\packages\\k4os.compression.lz4\\1.3.8\\k4os.compression.lz4.1.3.8.nupkg.sha512",
+    "C:\\Users\\proat\\.nuget\\packages\\k4os.compression.lz4.streams\\1.3.8\\k4os.compression.lz4.streams.1.3.8.nupkg.sha512",
+    "C:\\Users\\proat\\.nuget\\packages\\k4os.hash.xxhash\\1.0.8\\k4os.hash.xxhash.1.0.8.nupkg.sha512",
+    "C:\\Users\\proat\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\9.0.4\\microsoft.extensions.dependencyinjection.abstractions.9.0.4.nupkg.sha512",
+    "C:\\Users\\proat\\.nuget\\packages\\system.io.pipelines\\6.0.3\\system.io.pipelines.6.0.3.nupkg.sha512",
+    "C:\\Users\\proat\\.nuget\\packages\\zstdsharp.port\\0.8.5\\zstdsharp.port.0.8.5.nupkg.sha512"
   ],
   "logs": []
 }

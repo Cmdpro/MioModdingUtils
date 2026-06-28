@@ -72,6 +72,66 @@ namespace MioModdingUtils
             bytes.AddRange(actualData);
             return bytes.ToArray();
         }
+        public static GinFile Decompile(byte[] bytes)
+        {
+            int index = 0;
+
+            byte[] Proceed(int amount)
+            {
+                byte[] data = new byte[amount];
+                for (int i = 0; i < amount; i++)
+                {
+                    data[i] = bytes[index];
+                    index++;
+                }
+                return data;
+            }
+
+            //HEADER
+            int ginMagic = 0x004E4947;
+            Proceed(sizeof(int));
+            int hVer = BitConverter.ToInt32(Proceed(sizeof(int)));
+            Proceed(sizeof(int)*2);
+            Proceed(sizeof(byte) * 16);
+            Proceed(sizeof(int));
+            string path = Encoding.UTF8.GetString(Proceed(sizeof(byte)*256));
+            int entryCount = BitConverter.ToInt32(Proceed(sizeof(int)));
+            Proceed(sizeof(long) * 2);
+
+            GinFile ginFile = new GinFile(path)
+            {
+                ver = hVer
+            };
+            //ENTRIES
+            for (int i = 0; i < entryCount; i++)
+            {
+                string name = Encoding.UTF8.GetString(Proceed(sizeof(byte) * 64)).Replace("\0", "");
+                long offset = BitConverter.ToInt64(Proceed(sizeof(long)));
+                int uncompressedSize = BitConverter.ToInt32(Proceed(sizeof(int)));
+                int compressedSize = BitConverter.ToInt32(Proceed(sizeof(int)));
+                int flags = BitConverter.ToInt32(Proceed(sizeof(int)));
+                Proceed(sizeof(int) * 4);
+                int ver = BitConverter.ToInt32(Proceed(sizeof(int)));
+                Proceed(sizeof(byte) * 16);
+                Proceed(sizeof(long) * 2);
+                byte[] compressedData = bytes[(int)offset..((int)offset + compressedSize)];
+                byte[] finalData = compressedData;
+                if ((flags & 16) >= 1)
+                {
+                    ZstdSharpCompressor compressor = new ZstdSharpCompressor();
+                    finalData = compressor.Decompress(compressedData);
+                    compressedSize = finalData.Length;
+                }
+                if ((flags & 32) >= 1)
+                {
+                    LZ4Compressor compressor = new LZ4Compressor();
+                    finalData = compressor.Decompress(compressedData);
+                    compressedSize = finalData.Length;
+                }
+                ginFile.AddEntry(new GinEntry(name, flags, finalData));
+            }
+            return ginFile;
+        }
         private byte[] GetBytesForString(string str, int length)
         {
             return Encoding.UTF8.GetBytes(str.PadRight(length, '\0').Substring(0, length));
@@ -82,11 +142,32 @@ namespace MioModdingUtils
             public int flags;
             public byte[] data;
             public int ver = 1;
+            public GinEntryType type;
             public GinEntry(string name, int flags, byte[] data)
             {
                 this.name = name;
                 this.flags = flags;
                 this.data = data;
+                this.type = IdentifyType();
+            }
+            public GinEntryType IdentifyType()
+            {
+                int magic = BitConverter.ToInt32(data[0..sizeof(int)]);
+                switch (magic)
+                {
+                    case 0x20534444:
+                        return GinEntryType.DDSTexture;
+                    default:
+                        return GinEntryType.Unknown;
+                }
+            }
+            public class GinEntryType
+            {
+                public static GinEntryType Unknown = new GinEntryType("");
+                public static GinEntryType DDSTexture = new GinEntryType(".dds");
+
+                public string extension;
+                public GinEntryType(string extension) { this.extension = extension; }
             }
         }
     }
