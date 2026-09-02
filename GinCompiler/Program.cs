@@ -1,4 +1,5 @@
 ﻿using MioModdingUtils;
+using System.Text.Json.Nodes;
 
 while (true)
 {
@@ -28,14 +29,17 @@ while (true)
             Console.WriteLine("Where would you like the decompiled files to go?");
             outputPath = Console.ReadLine();
         }
-        GinFile decompileFile = GinFile.Decompile(File.ReadAllBytes(path));
+        FileStream stream = File.OpenRead(path);
+        GinFile decompileFile = GinFile.Decompile(stream);
         if (!Directory.Exists(outputPath)) 
         {
             Directory.CreateDirectory(outputPath);
         }
         foreach (var i in decompileFile.entries)
         {
-            File.WriteAllBytes(Path.Combine(outputPath, i.Value.name + i.Value.type.extension), i.Value.data);
+            var path2 = Path.Combine(outputPath, i.Value.name + i.Value.type.extension);
+            Directory.CreateDirectory(new FileInfo(path2).DirectoryName!);
+            File.WriteAllBytes(path2, i.Value.data);
         }
     }
     if (mode == "2")
@@ -54,9 +58,15 @@ while (true)
         }
         Console.WriteLine("Compiling");
         GinFile compileFile = new GinFile(Path.GetFileName(outputPath));
-        foreach (var i in Directory.GetFiles(path))
+        foreach (var i in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
         {
-            compileFile.AddEntry(new GinFile.GinEntry(i, 16, File.ReadAllBytes(i)));
+            if (Path.GetFileName(i) == "ARCHIVE_METADATA.json") continue;
+            compileFile.AddEntry(new GinFile.GinEntry(i.Remove(0, path.Length+1), 0, File.ReadAllBytes(i)));
+        }
+        var metadataPath = Path.Combine(path, "ARCHIVE_METADATA.json");
+        if (File.Exists(metadataPath))
+        {
+            compileFile.LoadMetadata(metadataPath);
         }
         File.WriteAllBytes(outputPath, compileFile.Compile());
         Console.WriteLine();

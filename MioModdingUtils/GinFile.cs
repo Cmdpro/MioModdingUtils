@@ -1,6 +1,9 @@
 ﻿using EasyCompressor;
+using K4os.Compression.LZ4;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json.Nodes;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace MioModdingUtils
@@ -17,6 +20,50 @@ namespace MioModdingUtils
         public void AddEntry(GinEntry entry)
         {
             entries.Add(entry.name, entry);
+        }
+        public void LoadMetadata(string metadataPath)
+        {
+            List<byte> data = new List<byte>();
+            List<byte> texturesMapDef = new List<byte>(0x28);
+            List<byte> texturesMap = new List<byte>();
+            List<byte> texturesMapStrings = new List<byte>();
+            JsonObject? obj = JsonObject.Parse(File.ReadAllText(metadataPath)) as JsonObject;
+            ulong afterDefs = 0x28 * 5;
+            if (obj != null)
+            {
+                if (obj.ContainsKey("textures"))
+                {
+                    JsonObject? textures = obj["textures"] as JsonObject;
+                    if (textures != null)
+                    {
+                        //HASH (uint64) STRPOINTER (uint64) PAD (uint64) INDEX (uint64)
+                        texturesMapDef.Clear();
+                        foreach (var i in textures)
+                        {
+                            ulong hash = 0;
+                            string name = i.Key;
+                            string value = ((string)i.Value);
+                            texturesMap.AddRange(BitConverter.GetBytes(hash));
+                            texturesMap.AddRange(BitConverter.GetBytes((uint)texturesMapStrings.LongCount()));
+                            texturesMap.AddRange(BitConverter.GetBytes((ulong)0));
+                            texturesMap.AddRange(BitConverter.GetBytes(entries.Keys.ToList().IndexOf(value)));
+                            texturesMapStrings.AddRange(GetBytesForString(name, 64));
+                        }
+                        texturesMapDef.AddRange(BitConverter.GetBytes((uint)textures.Count));
+                        texturesMapDef.AddRange(BitConverter.GetBytes((uint)0));
+                        texturesMapDef.AddRange(BitConverter.GetBytes(afterDefs));
+                    }
+                }
+            }
+            data.AddRange(new byte[0x28]);
+            data.AddRange(new byte[0x28]);
+            data.AddRange(new byte[0x28]);
+            data.AddRange(texturesMapDef);
+            data.AddRange(new byte[0x28]);
+
+            data.AddRange(texturesMap);
+            data.AddRange(texturesMapStrings);
+            AddEntry(new GinEntry("ARCHIVE_METADATA", 0, data.ToArray()));
         }
         public byte[] Compile()
         {
@@ -72,19 +119,12 @@ namespace MioModdingUtils
             bytes.AddRange(actualData);
             return bytes.ToArray();
         }
-        public static GinFile Decompile(byte[] bytes)
+        public static GinFile Decompile(Stream stream)
         {
-            int index = 0;
-
+            BinaryReader reader = new BinaryReader(stream, Encoding.UTF8, true);
             byte[] Proceed(int amount)
             {
-                byte[] data = new byte[amount];
-                for (int i = 0; i < amount; i++)
-                {
-                    data[i] = bytes[index];
-                    index++;
-                }
-                return data;
+                return reader.ReadBytes(amount);
             }
 
             //HEADER
@@ -114,19 +154,31 @@ namespace MioModdingUtils
                 int ver = BitConverter.ToInt32(Proceed(sizeof(int)));
                 Proceed(sizeof(byte) * 16);
                 Proceed(sizeof(long) * 2);
-                byte[] compressedData = bytes[(int)offset..((int)offset + compressedSize)];
+                var pos = stream.Position;
+                stream.Seek(offset, SeekOrigin.Begin);
+                var compressedData = reader.ReadBytes(compressedSize <= 0 ? uncompressedSize : compressedSize);
+                stream.Seek(pos, SeekOrigin.Begin);
+
                 byte[] finalData = compressedData;
-                if ((flags & 16) >= 1)
+                if (uncompressedSize > 0)
                 {
-                    ZstdSharpCompressor compressor = new ZstdSharpCompressor();
-                    finalData = compressor.Decompress(compressedData);
-                    compressedSize = finalData.Length;
+                    if ((flags & 16) >= 1)
+                    {
+                        ZstdSharpCompressor compressor = new ZstdSharpCompressor();
+                        finalData = compressor.Decompress(compressedData);
+                    }
+                    if ((flags & 32) >= 1)
+                    {
+                        finalData = new byte[uncompressedSize];
+                        int bytesDecoded = LZ4Codec.Decode(
+                            compressedData, 0, compressedData.Length,
+                            finalData, 0, uncompressedSize
+                        );
+                    }
                 }
-                if ((flags & 32) >= 1)
+                if (compressedSize <= 0 && uncompressedSize <= 0)
                 {
-                    LZ4Compressor compressor = new LZ4Compressor();
-                    finalData = compressor.Decompress(compressedData);
-                    compressedSize = finalData.Length;
+                    continue;
                 }
                 ginFile.AddEntry(new GinEntry(name, flags, finalData));
             }
